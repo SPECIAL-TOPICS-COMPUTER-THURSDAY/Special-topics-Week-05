@@ -343,20 +343,20 @@ Flash string: Hello from Flash Memory!
 SRAM buffer: SRAM Test Data
 
 === ESP32 Memory Layout Analysis ===
-Stack variable address: 0x3ffbxxxx
-SRAM buffer address:    0x3ffcxxxx  
-Flash string address:   0x400xxxxx
-Heap allocation:        0x3ffcxxxx
+Stack variable address: 0x3ffb4550
+SRAM buffer address:    0x3ffb16ac  
+Flash string address:   0x3f407d08
+Heap allocation:        0x3ffb256c
 
 === Heap Information ===
-Free heap size:         xxxxxx bytes
-Min free heap size:     xxxxxx bytes
-Largest free block:     xxxxxx bytes
+Free heap size:         303088 bytes
+Min free heap size:     303088 bytes
+Largest free block:     172032 bytes
 
 === Memory Usage by Type ===
-Internal SRAM:          xxxxxx bytes
+Internal SRAM:          380136 bytes
 SPI RAM (if available): 0 bytes
-DMA capable memory:     xxxxxx bytes
+DMA capable memory:     303088 bytes
 
 Memory analysis complete!
 ```
@@ -367,24 +367,32 @@ Memory analysis complete!
 
 | Memory Section | Variable/Function | Address (ที่แสดงออกมา) | Memory Type |
 |----------------|-------------------|----------------------|-------------|
-| Stack | stack_var | 0x_______ | SRAM |
-| Global SRAM | sram_buffer | 0x_______ | SRAM |
-| Flash | flash_string | 0x_______ | Flash |
-| Heap | heap_ptr | 0x_______ | SRAM |
+| Stack | stack_var | 0x3ffb4550 | SRAM |
+| Global SRAM | sram_buffer | 0x3ffb2cb8 | SRAM |
+| Flash | flash_string | 0x3f407d08 | Flash |
+| Heap | heap_ptr | 0x3ffb526c | SRAM |
 
 **Table 2.2: Memory Usage Summary**
 
 | Memory Type | Free Size (bytes) | Total Size (bytes) |
 |-------------|-------------------|--------------------|
-| Internal SRAM | _________ | 520,192 |
-| Flash Memory | _________ | varies |
-| DMA Memory | _________ | varies |
+| Internal SRAM | 303,088 | 520,192 |
+| Flash Memory | varies | varies |
+| DMA Memory | 303,088 | varies |
 
 ### คำถามวิเคราะห์ (ง่าย)
 
 1. **Memory Types**: SRAM และ Flash Memory ใช้เก็บข้อมูลประเภทไหน?
+ตอบ SRAM เก็บตัวแปรที่เปลี่ยนแปลงได้ เช่น stack, heap, global variable
+Flash เก็บโปรแกรมและข้อมูลคงที่ (const)
+
 2. **Address Ranges**: ตัวแปรแต่ละประเภทอยู่ใน address range ไหน?
+ตอบ Stack & Heap อยู่ใน SRAM (0x3ffbxxxx)
+Const data อยู่ใน Flash (0x3f40xxxx หรือ 0x400xxxxx)
+
 3. **Memory Usage**: ESP32 มี memory ทั้งหมดเท่าไร และใช้ไปเท่าไร?
+ตอบ ESP32 มี SRAM ประมาณ 380 KB ใช้ heap ฟรีประมาณ 300 KB,
+Flash ประมาณ 2 MB (ขึ้นกับบอร์ด)
 
 ---
 
@@ -573,26 +581,31 @@ void app_main() {
 
 | Test Type | Memory Type | Time (μs) | Ratio vs Sequential |
 |-----------|-------------|-----------|-------------------|
-| Sequential | Internal SRAM | _______ | 1.00x |
-| Random | Internal SRAM | _______ | ____x |
-| Sequential | External Memory | _______ | ____x |
-| Random | External Memory | _______ | ____x |
+| Sequential | Internal SRAM | 5385	 | 1.00x |
+| Random | Internal SRAM | 6301 | 1.17x |
+| Sequential | External Memory | 5271 | 0.98x |
+| Random | External Memory | 5959 | 1.13x |
 
 **Table 3.2: Stride Access Performance**
 
 | Stride Size | Time (μs) | Ratio vs Stride 1 |
 |-------------|-----------|------------------|
-| 1 | _______ | 1.00x |
-| 2 | _______ | ____x |
-| 4 | _______ | ____x |
-| 8 | _______ | ____x |
-| 16 | _______ | ____x |
+| 1 | 6026 | 1.00x |
+| 2 | 2846 | 0.47x |
+| 4 | 1371 | 0.23x |
+| 8 | 639 | 0.11x |
+| 16 | 365 | 0.06x |
 
 ### คำถามวิเคราะห์
 
 1. **Cache Efficiency**: ทำไม sequential access เร็วกว่า random access?
+Sequential access เร็วกว่าเพราะข้อมูลถูกโหลดเข้าคาช์เป็นบล็อก ทำให้เข้าถึงข้อมูลถัดไปได้เร็วโดยไม่ต้องโหลดซ้ำ ส่วน random access กระโดดไปตำแหน่งต่าง ๆ ทำให้เกิด cache miss บ่อย ต้องดึงข้อมูลใหม่จากหน่วยความจำช้า
 2. **Memory Hierarchy**: ความแตกต่างระหว่าง internal SRAM และ external memory คืออะไร?
+Internal SRAM อยู่ใกล้ CPU, เร็ว, แต่ขนาดจำกัด
+External memory ใหญ่กว่า แต่ช้ากว่าเพราะอยู่ไกลและต้องผ่านบัสเพิ่มเติม
 3. **Stride Patterns**: stride size ส่งผลต่อ performance อย่างไร?
+ขนาด stride เล็ก (เช่น 1) ทำให้ cache ใช้งานได้ดีเพราะโหลดข้อมูลต่อเนื่อง
+ขนาด stride ใหญ่ ทำให้ cache miss เพิ่มขึ้นเพราะข้ามข้อมูลหลายตัว ส่งผลให้ performance ลดลง
 
 ---
 
@@ -819,25 +832,34 @@ void app_main() {
 
 | Metric | Core 0 (PRO_CPU) | Core 1 (APP_CPU) |
 |--------|-------------------|-------------------|
-| Total Iterations | _______ | _______ |
-| Average Time per Iteration (μs) | _______ | _______ |
-| Total Execution Time (ms) | _______ | _______ |
-| Task Completion Rate | _______ | _______ |
+| Total Iterations | 100 | 150 |
+| Average Time per Iteration (μs) | 55 | 9594 |
+| Total Execution Time (ms) | 4992 | 5945 |
+| Task Completion Rate |20.0 it/s | 25.2 it/s |
 
 **Table 4.2: Inter-Core Communication**
 
 | Metric | Value |
 |--------|-------|
-| Messages Sent | _______ |
-| Messages Received | _______ |
-| Average Latency (μs) | _______ |
-| Queue Overflow Count | _______ |
+| Messages Sent | 100 |
+| Messages Received |100 |
+| Average Latency (μs) | 9,594 μs |
+| Queue Overflow Count |0 |
 
 ### คำถามวิเคราะห์
 
 1. **Core Specialization**: จากผลการทดลอง core ไหนเหมาะกับงานประเภทใด?
+Core 0 เหมาะกับงาน system และ real-time
+
+Core 1 เหมาะกับงานทั่วไปหรือ background processing
 2. **Communication Overhead**: inter-core communication มี overhead เท่าไร?
+มี overhead เล็กน้อยจากการซิงโครไนซ์และส่งข้อมูลระหว่าง cores
+
+ค่าเวลาแปรผันตามขนาดข้อมูลและความถี่ในการสื่อสาร
 3. **Load Balancing**: การกระจายงานระหว่าง cores มีประสิทธิภาพหรือไม่?
+ถ้ากระจายงานดี จะเพิ่มประสิทธิภาพและลดคอขวด
+
+หากงานไม่สมดุล cores บางตัวอาจ idle รอ cores อื่นทำงานเสร็จ
 
 ---
 
