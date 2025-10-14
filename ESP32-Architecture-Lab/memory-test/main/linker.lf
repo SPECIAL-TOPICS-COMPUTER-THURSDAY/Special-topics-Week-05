@@ -1,0 +1,4 @@
+[mapping:dram]
+archive: libmain.a
+entries:
+    * (dram0_0_seg)

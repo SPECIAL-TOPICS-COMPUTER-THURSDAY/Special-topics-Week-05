@@ -1,0 +1,90 @@
+rst:0x1 (POWERON_RESET),boot:0x12 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:6376
+load:0x40078000,len:15960
+load:0x40080400,len:3932
+entry 0x40080644
+I (896) boot: ESP-IDF v6.0-dev-1833-g758939caec 2nd stage bootloader
+I (900) boot: compile time Oct 14 2025 19:18:59
+I (902) boot: Multicore bootloader
+I (1041) boot: chip revision: v3.0
+I (1046) boot.esp32: SPI Speed      : 40MHz
+I (1047) boot.esp32: SPI Mode       : DIO
+I (1047) boot.esp32: SPI Flash Size : 2MB
+I (1079) boot: Enabling RNG early entropy source...
+I (1115) boot: Partition Table:
+I (1115) boot: ## Label            Usage          Type ST Offset   Length
+I (1119) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (1120) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (1121) boot:  2 factory          factory app      00 00 00010000 00100000
+I (1145) boot: End of partition table
+I (1297) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=09944h ( 39236) map
+I (1375) esp_image: segment 1: paddr=0001996c vaddr=3ffb0000 size=025e8h (  9704) load
+I (1441) esp_image: segment 2: paddr=0001bf5c vaddr=40080000 size=040bch ( 16572) load
+I (1520) esp_image: segment 3: paddr=00020020 vaddr=400d0020 size=11594h ( 71060) map
+I (1616) esp_image: segment 4: paddr=000315bc vaddr=400840bc size=06dc4h ( 28100) load
+I (1694) esp_image: segment 5: paddr=00038388 vaddr=50000000 size=00024h (    36) load
+I (1873) boot: Loaded app from partition at offset 0x10000
+I (1874) boot: Disabling RNG early entropy source...
+I (1941) cpu_start: Multicore app
+I (3529) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (3543) cpu_start: Pro cpu start user code
+I (3544) cpu_start: cpu freq: 160000000 Hz
+I (3545) app_init: Application information:
+I (3546) app_init: Project name:     cache_test
+I (3546) app_init: App version:      1
+I (3547) app_init: Compile time:     Oct 14 2025 19:21:16
+I (3548) app_init: ELF file SHA256:  d1a53e352...
+I (3549) app_init: ESP-IDF:          v6.0-dev-1833-g758939caec
+I (3550) efuse_init: Min chip rev:     v0.0
+I (3550) efuse_init: Max chip rev:     v3.99 
+I (3551) efuse_init: Chip rev:         v3.0
+I (3556) heap_init: Initializing. RAM available for dynamic allocation:
+I (3560) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (3561) heap_init: At 3FFB6EB0 len 00029150 (164 KiB): DRAM
+I (3562) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (3563) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (3564) heap_init: At 4008AE80 len 00015180 (84 KiB): IRAM
+I (3748) spi_flash: detected chip: winbond
+I (3781) spi_flash: flash io: dio
+I (3852) main_task: Started on CPU0
+I (3872) main_task: Calling app_main()
+ESP32 Cache Performance Analysis
+================================
+Array size: 4096 elements (16 KB)
+Iterations per test: 100
+Test runs: 5
+
+Initializing test arrays...
+PSRAM not available, using internal memory
+
+=== Test 1: Sequential vs Random Access (Internal SRAM) ===
+SRAM Sequential Access: 32838 μs (sum=3609780224)
+SRAM Random Access: 33004 μs (sum=3609780224)
+SRAM Performance Ratio (Random/Sequential): 1.01x
+
+=== Test 2: External Memory Access ===
+External Sequential Access: 41179 μs (sum=3609780224)
+External Random Access: 55817 μs (sum=3609780224)
+External Memory Performance Ratio: 1.36x
+
+Memory Type Comparison (Sequential Access):
+External/Internal Speed Ratio: 1.25x
+
+=== Test 3: Stride Access Patterns ===
+Stride 1 (stride 1): 27617 μs (sum=3609780224)
+Stride 2 (stride 2): 14904 μs (sum=1801306112)
+Stride 4 (stride 4): 11549 μs (sum=3044552704)
+Stride 8 (stride 8): 4707 μs (sum=3666176000)
+Stride 16 (stride 16): 1998 μs (sum=1829504000)
+
+Stride Analysis:
+Stride 2/1 ratio: 0.54x
+Stride 4/1 ratio: 0.42x
+Stride 8/1 ratio: 0.17x
+Stride 16/1 ratio: 0.07x
+
+Cache performance analysis complete!
+I (4152) main_task: Returned from app_main()
